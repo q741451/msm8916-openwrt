@@ -1,6 +1,6 @@
 --- /dev/null
 +++ b/arch/arm64/boot/dts/qcom/msm8916-generic-ufi001c.dts
-@@ -0,0 +1,82 @@
+@@ -0,0 +1,72 @@
 +// SPDX-License-Identifier: GPL-2.0-only
 +
 +/dts-v1/;
@@ -13,16 +13,6 @@
 +/ {
 +	model = "UFI001C 4G Modem Stick";
 +	compatible = "ufi001c,mb-v01", "qcom,msm8916";
-+};
-+
-+&reserved_memory {
-+	ramoops@8db00000 {
-+		compatible = "ramoops";
-+		reg = <0x0 0x8db00000 0x0 0x00100000>;
-+		record-size = <0x00040000>;
-+		console-size = <0x00040000>;
-+		pmsg-size = <0x00040000>;
-+	};
 +};
 +
 +&button_restart {
