@@ -2,6 +2,7 @@
 
 # Avoid subnet collision with 192.168.1.x upstream routers
 uci set network.lan.ipaddr='192.168.8.1'
+uci set network.lan.netmask='255.255.255.0'
 uci set network.lan.ip6assign='60'
 
 # Create clean LTE modem interface (no forced 3g|4g mode, use carrier DNS)
@@ -25,8 +26,8 @@ fi
 uci -q del_list "network.@device[0].ports=eth0" 2>/dev/null || true
 sed -i 's/"device": "eth0"/"device": "br-lan"/g' /etc/board.json
 
-# Remove target-specific APK feed (msm89xx is not on downloads.openwrt.org)
-sed -i '\|/targets/msm89xx/msm8916/packages|d' /etc/apk/repositories.d/distfeeds.list 2>/dev/null || true
+# Remove feeds that do not exist on downloads.openwrt.org (msm89xx target + our qfeeds)
+sed -i '\|/targets/msm89xx/msm8916/packages|d;\|/packages/aarch64_generic/qfeeds/packages\.adb|d' /etc/apk/repositories.d/distfeeds.list 2>/dev/null || true
 
 # Lightweight theme + Chinese LuCI
 uci set luci.main.mediaurlbase='/luci-static/bootstrap'

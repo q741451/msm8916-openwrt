@@ -18,6 +18,9 @@ env:
   UPLOAD_FIRMWARE: true
   TZ: Europe/Madrid
 
+permissions:
+  contents: write
+
 jobs:
   resolve-version:
     runs-on: ubuntu-22.04
@@ -105,12 +108,13 @@ jobs:
         cd openwrt
         echo -e "$(nproc) thread compile"
         make -j$(nproc) || make -j1 || make -j1 V=s
+        grep -q '^CONFIG_IP_MULTIPLE_TABLES=y$' build_dir/target-*/linux-msm89xx_msm8916/linux-*/.config
         echo "status=success" >> $GITHUB_OUTPUT
         echo "FILE_DATE=$(date +"%Y%m%d%H%M")" >> $GITHUB_ENV
 
     - name: Organize files
       id: organize
-      if: env.UPLOAD_FIRMWARE == 'true' && !cancelled()
+      if: steps.compile.outputs.status == 'success' && env.UPLOAD_FIRMWARE == 'true' && !cancelled()
       run: |
         cd openwrt/bin/targets/*/*
         rm -rf packages
@@ -123,6 +127,21 @@ jobs:
       with:
         name: openwrt_firmware_${{ matrix.device }}_${{needs.resolve-version.outputs.openwrt_version}}_${{ env.FILE_DATE }}
         path: |
+          ${{ env.FIRMWARE }}/openwrt-msm89xx-*-squashfs-gpt_both0.bin
+          ${{ env.FIRMWARE }}/openwrt-msm89xx-*-squashfs-boot.img
+          ${{ env.FIRMWARE }}/openwrt-msm89xx-*-squashfs-system.img
+          ${{ env.FIRMWARE }}/openwrt-msm89xx-*-sysupgrade*
+          ${{ env.FIRMWARE }}/openwrt-msm89xx-*.manifest
+          ${{ env.FIRMWARE }}/openwrt-msm89xx-*-flash.sh
+          ${{ env.FIRMWARE }}/openwrt-msm89xx-*-firmware.zip
+
+    - name: Publish GitHub Release
+      uses: softprops/action-gh-release@v2
+      if: steps.organize.outputs.status == 'success' && !cancelled()
+      with:
+        tag_name: ${{ needs.resolve-version.outputs.openwrt_version }}-${{ matrix.device }}-${{ env.FILE_DATE }}-r${{ github.run_number }}
+        name: OpenWrt ${{ needs.resolve-version.outputs.openwrt_version }} (${{ matrix.device }})
+        files: |
           ${{ env.FIRMWARE }}/openwrt-msm89xx-*-squashfs-gpt_both0.bin
           ${{ env.FIRMWARE }}/openwrt-msm89xx-*-squashfs-boot.img
           ${{ env.FIRMWARE }}/openwrt-msm89xx-*-squashfs-system.img
