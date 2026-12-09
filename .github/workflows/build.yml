@@ -7,8 +7,9 @@ on:
         description: 'Target device (all = build all devices)'
         required: false
         type: choice
-        default: all
+        default: ufi001c
         options:
+          - ufi001c
           - all
           - uz801
           - uf02
@@ -42,7 +43,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        device: ${{ fromJSON((inputs.device == 'all' || inputs.device == '') && '["uz801","uf02"]' || format('["{0}"]', inputs.device)) }}
+        device: ${{ fromJSON((inputs.device == 'all' || inputs.device == '') && '["uz801","uf02","ufi001c"]' || format('["{0}"]', inputs.device)) }}
 
     steps:
     - name: Checkout
@@ -77,14 +78,18 @@ jobs:
       run: |
         cd openwrt
         rm -rf tmp
+        echo "src-git qfeeds https://github.com/q741451/openwrt-qfeeds.git" >> feeds.conf.default
         ./scripts/feeds update -a
         ./scripts/feeds install -a
 
-    - name: Load diffconfig
+    - name: Load diffconfig and resolve qfeeds packages
       run: |
         DEVICE="${{ matrix.device }}"
         DIFFCONFIG="diffconfig_${DEVICE}"
         [ -f "$DIFFCONFIG" ] && mv "$DIFFCONFIG" openwrt/.config
+        echo "CONFIG_LUCI_LANG_zh_Hans=y" >> openwrt/.config
+        openwrt/feeds/qfeeds/profiles/resolve.sh --ver 25 --format dotcfg \
+          "CPKG_TCPTUN=1,CPKG_NET_SERVICE=1,CPKG_TOOLS=1" >> openwrt/.config
 
     - name: Download package
       id: package
@@ -121,6 +126,7 @@ jobs:
           ${{ env.FIRMWARE }}/openwrt-msm89xx-*-squashfs-gpt_both0.bin
           ${{ env.FIRMWARE }}/openwrt-msm89xx-*-squashfs-boot.img
           ${{ env.FIRMWARE }}/openwrt-msm89xx-*-squashfs-system.img
+          ${{ env.FIRMWARE }}/openwrt-msm89xx-*-sysupgrade*
           ${{ env.FIRMWARE }}/openwrt-msm89xx-*.manifest
           ${{ env.FIRMWARE }}/openwrt-msm89xx-*-flash.sh
           ${{ env.FIRMWARE }}/openwrt-msm89xx-*-firmware.zip

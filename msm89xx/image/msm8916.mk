@@ -52,4 +52,16 @@ define Device/generic-uf02
 endef
 TARGET_DEVICES += generic-uf02
 
+define Device/generic-ufi001c
+  $(Device/msm8916)
+  DEVICE_VENDOR := Generic
+  DEVICE_MODEL := UFI001C
+  SUPPORTED_DEVICES := ufi001c,mb-v01
+  FILESYSTEMS := squashfs
+  DEVICE_PACKAGES := wpad-basic-mbedtls rmtfs uci-usb-gadget \
+                     block-mount f2fs-tools \
+                     msm-firmware-dumper
+endef
+TARGET_DEVICES += generic-ufi001c
+
 endif

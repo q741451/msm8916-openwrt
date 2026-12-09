@@ -1,0 +1,85 @@
+--- /dev/null
++++ b/arch/arm64/boot/dts/qcom/msm8916-generic-ufi001c.dts
+@@ -0,0 +1,93 @@
++// SPDX-License-Identifier: GPL-2.0-only
++
++/dts-v1/;
++
++#include "msm8916-ufi.dtsi"
++
++#include <dt-bindings/gpio/gpio.h>
++#include <dt-bindings/leds/common.h>
++
++/ {
++	model = "UFI001C 4G Modem Stick";
++	compatible = "ufi001c,mb-v01", "qcom,msm8916";
++};
++
++&reserved_memory {
++	ramoops@8db00000 {
++		compatible = "ramoops";
++		reg = <0x0 0x8db00000 0x0 0x00100000>;
++		record-size = <0x00040000>;
++		console-size = <0x00040000>;
++		pmsg-size = <0x00040000>;
++	};
++};
++
++&button_restart {
++	gpios = <&tlmm 37 GPIO_ACTIVE_HIGH>;
++};
++
++&button_default {
++	pins = "gpio37";
++	bias-pull-down;
++};
++
++&led_r {
++	function = LED_FUNCTION_POWER;
++	gpios = <&tlmm 22 GPIO_ACTIVE_HIGH>;
++	default-state = "on";
++};
++
++&led_g {
++	function = LED_FUNCTION_WAN;
++	gpios = <&tlmm 21 GPIO_ACTIVE_HIGH>;
++	default-state = "off";
++};
++
++&led_b {
++	function = LED_FUNCTION_WLAN;
++	gpios = <&tlmm 20 GPIO_ACTIVE_HIGH>;
++	default-state = "off";
++};
++
++&gpio_leds_default {
++	pins = "gpio20", "gpio21", "gpio22";
++};
++
++&tlmm {
++	/* Physical SIM enable: GPIO1 = output LOW */
++	sim_en {
++		gpio-hog;
++		gpios = <1 GPIO_ACTIVE_HIGH>;
++		output-low;
++		line-name = "sim_en";
++	};
++
++	/*
++	 * UFI001C physical SIM slot requires SIM_SEL (GPIO2) driven HIGH
++	 * (inverted compared to UFI001B, where LOW selects the external slot).
++	 */
++	sim_sel {
++		gpio-hog;
++		gpios = <2 GPIO_ACTIVE_HIGH>;
++		output-high;
++		line-name = "sim_sel";
++	};
++
++	lte_aux {
++		gpio-hog;
++		gpios = <68 GPIO_ACTIVE_HIGH>;
++		output-low;
++		line-name = "4G_L3";
++	};
++};
