@@ -92,7 +92,7 @@ jobs:
         [ -f "$DIFFCONFIG" ] && mv "$DIFFCONFIG" openwrt/.config
         echo "CONFIG_LUCI_LANG_zh_Hans=y" >> openwrt/.config
         openwrt/feeds/qfeeds/profiles/resolve.sh --ver 25 --format dotcfg \
-          "CPKG_TCPTUN=1,CPKG_NET_SERVICE=1,CPKG_TOOLS=1" >> openwrt/.config
+          "CPKG_LUCI=1,CPKG_DIY_BASE=1,CPKG_SS=1,CPKG_TCPTUN=1,CPKG_NET_SERVICE=1,CPKG_TOOLS=1" >> openwrt/.config
 
     - name: Download package
       id: package
